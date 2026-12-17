@@ -22,3 +22,6 @@
 *.apk
 *.aab
 *.zip
+
+# Tạo ra khi build
+/Assets/Resources/PerformanceTestRun*
