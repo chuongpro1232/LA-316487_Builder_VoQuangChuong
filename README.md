@@ -18,7 +18,9 @@ Puzzle chạm tàu dựa trên luật của **Maze Out! - Tap Puzzle** (Grand Ga
 
 ## Chọn game nào và vì sao
 
-Maze Out! - Tap Puzzle. <!-- TODO Chuong: viết lý do của bạn (2 đến 3 câu) -->
+Maze Out! - Tap Puzzle. <!-- NHÁP do AI viết, Chuong đọc lại và sửa theo ý mình -->
+
+Luật gốc rất gọn (chạm, tàu chạy hoặc dội lại) nên làm đủ trong 72 giờ, và mỗi màn chỉ là một file dữ liệu nhỏ nên dễ thêm màn, dễ viết công cụ kiểm tra. Nhưng ở luật gốc, cho một tàu thoát không bao giờ làm bảng khó hơn, nên người chơi gần như không thể thua vì chọn sai thứ tự. Mình muốn thêm một luật nhỏ để thứ tự chạm có ý nghĩa mà vẫn giữ cảm giác "một chạm" của game gốc.
 
 Luật thêm là **ghi tàu tự lật**. Ý tưởng đổi hướng đã có ở game khác (Arrow Tap có ô đổi hướng, Train Car Jam có ghi, Circleline có ghi tự đổi), cái mới ở đây là ghép ghi tự lật vào luật "chạm cho tàu thoát" của Maze Out: ở luật gốc thứ tự chạm gần như không quan trọng, còn khi ghi lật thì thứ tự quyết định thắng thua.
 
@@ -33,7 +35,9 @@ Làm được:
 Chưa làm được:
 - Đồ họa chỉ là khối màu, chưa có âm thanh.
 - Chưa kiểm với game gốc: chạm nhầm có bị phạt thời gian không (bản này chỉ dội lại, không phạt).
-<!-- TODO Chuong: thêm điều bạn thấy còn thiếu khi chơi thử -->
+- Giao diện chữ và nút dùng OnGUI của Unity, chức năng đủ nhưng chưa đẹp.
+- Màn 3 và 4 được sinh ngẫu nhiên rồi lọc bằng công cụ kiểm tra màn theo tiêu chí đặt trước, chưa chỉnh tay cho đẹp mắt.
+<!-- NHÁP: Chuong thêm điều bạn thấy còn thiếu khi chơi thử -->
 
 ## Màn 5 khó hơn màn 1 ở đâu
 
@@ -53,7 +57,7 @@ Tăng độ khó bằng hai cách:
 
 ## Có thêm 1 tuần thì làm gì trước
 
-<!-- TODO Chuong: sửa theo ý bạn -->
+<!-- NHÁP do AI viết, Chuong sửa theo ý mình -->
 1. Chơi game gốc để chốt các quyết định còn nghi ngờ (phạt khi chạm nhầm).
 2. Thêm hình, âm thanh và hiệu ứng cho tàu, ghi.
 3. Cho công cụ kiểm tra màn tự sinh màn theo độ khó mục tiêu, rồi làm thêm màn.
