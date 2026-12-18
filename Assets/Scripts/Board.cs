@@ -16,21 +16,36 @@ public class Board : MonoBehaviour
     public const float CellsPerSecond = 11f;
 
     // Mỗi tàu một màu. Đầu tàu dùng cùng màu nhưng tối hơn.
-    static readonly Color[] TrainColors =
+    readonly Dictionary<string, Sprite> sprites = new();
+    readonly Dictionary<string, AudioClip> sounds = new();
+    AudioSource speaker;
+    bool checkPending;
+    public bool Muted { get; private set; }
+    public void ToggleSound()
     {
-        new Color(0.22f, 0.54f, 0.87f), // xanh dương
-        new Color(0.90f, 0.35f, 0.35f), // đỏ
-        new Color(0.30f, 0.70f, 0.40f), // xanh lá
-        new Color(0.60f, 0.40f, 0.80f), // tím
-        new Color(0.95f, 0.55f, 0.20f), // cam
-        new Color(0.20f, 0.70f, 0.70f), // xanh ngọc
-        new Color(0.85f, 0.40f, 0.65f), // hồng
-        new Color(0.55f, 0.45f, 0.35f), // nâu
-    };
+        Muted = !Muted;
+        speaker.mute = Muted;
+        PlayerPrefs.SetInt("Muted", Muted ? 1 : 0);
+        PlayerPrefs.Save();
+        Sound("Click");
+    }
 
-    static readonly Color SwitchColor = new Color(0.98f, 0.78f, 0.46f);
+    public void Sound(string key)
+    {
+        if (!sounds.TryGetValue(key, out var clip))
+            sounds[key] = clip = Resources.Load<AudioClip>(key);
+        if (clip && !Muted) speaker.PlayOneShot(clip);
+    }
+
+    public Sprite Art(string key)
+    {
+        if (sprites.TryGetValue(key, out var sprite)) return sprite;
+        var tex = Resources.Load<Texture2D>(key);
+        return sprites[key] = Sprite.Create(tex, new Rect(0,0,tex.width,tex.height),
+            Vector2.one * .5f, tex.width, 0, SpriteMeshType.FullRect);
+    }
+
     static readonly Color SwitchArrowColor = new Color(0.39f, 0.22f, 0.02f);
-    static readonly Color DotColor = new Color(0.67f, 0.67f, 0.67f);
     static readonly Color BackgroundColor = new Color(0.93f, 0.93f, 0.93f);
 
     // ---------- Trạng thái để GameUI đọc ----------
@@ -64,6 +79,9 @@ public class Board : MonoBehaviour
     {
         // Lấy mọi file JSON trong Resources/Levels rồi xếp theo tên.
         // Thêm level_06.json là có màn mới, không phải sửa code.
+        speaker = gameObject.AddComponent<AudioSource>();
+        Muted = PlayerPrefs.GetInt("Muted", 0) == 1;
+        speaker.mute = Muted;
         levelFiles = Resources.LoadAll<TextAsset>("Levels").OrderBy(f => f.name).ToArray();
         if (levelFiles.Length == 0)
         {
@@ -83,14 +101,16 @@ public class Board : MonoBehaviour
 
         State = GameState.Ready;   // đồng hồ chưa chạy, chờ lần chạm đầu tiên
         Elapsed = 0f;
+        checkPending = true;
         moveLog.Clear();
-        SetMessage("Chạm vào một tàu để bắt đầu. Đồng hồ chưa chạy", false, 0f);
+        SetMessage("Chạm vào tàu để đưa tất cả ra khỏi ga.", false, 0f);
 
         CheckLevel();
         Draw();
         FitCamera();
     }
 
+    public float Best(int i) => PlayerPrefs.GetFloat("Best.Dense." + levelFiles[i].name, 0);
     public void Restart() => LoadLevel(levelIndex);
     public void NextLevel() => LoadLevel(levelIndex + 1);
 
@@ -115,12 +135,20 @@ public class Board : MonoBehaviour
             if (TrainsLeft == 0)
             {
                 State = GameState.Won;
+                Sound("Win");
+                string key = "Best.Dense." + levelFiles[levelIndex].name;
+                if (Elapsed < PlayerPrefs.GetFloat(key, float.MaxValue))
+                {
+                    PlayerPrefs.SetFloat(key, Elapsed);
+                    PlayerPrefs.Save();
+                }
                 SetMessage($"Qua màn trong {Elapsed:0.0} giây", false, 0f);
             }
             else if (Elapsed >= Level.time)
             {
                 Elapsed = Level.time;
                 State = GameState.Lost;
+                Sound("Lose");
                 SetMessage("Hết giờ", true, 0f);
             }
             else
@@ -152,6 +180,7 @@ public class Board : MonoBehaviour
 
     void Tap(Train train)
     {
+        checkPending = true;
         if (State == GameState.Ready) State = GameState.Playing; // đồng hồ chạy từ lần chạm đầu tiên
 
         LevelChecker.RouteResult route = LevelChecker.Route(Level, switchDirs, train.startCells);
@@ -166,6 +195,7 @@ public class Board : MonoBehaviour
             if (blocker != null)
             {
                 train.Bounce(path, pathCells, free);
+                Sound("Bump");
                 blocker.Flash();
                 SetMessage(blocker.state == Train.State.Moving ? "Chờ tàu kia chạy qua đã" : "Bị chắn", false, 1.2f);
                 return;
@@ -184,6 +214,8 @@ public class Board : MonoBehaviour
         var flipAt = route.switchAt.Select(k => firstAhead + k + 1).ToList();
         train.Go(path, pathCells, new List<int>(route.switchIds), flipAt);
         moveLog.Add(train);
+        checkPending = true;
+        Sound("Go");
         Message = "";
     }
 
@@ -223,6 +255,7 @@ public class Board : MonoBehaviour
     {
         switchDirs[s] = (switchDirs[s] + 2) % 4;
         switchFlipTime[s] = Time.time;
+        Sound("Flip");
     }
 
     void AnimateSwitches()
@@ -255,13 +288,15 @@ public class Board : MonoBehaviour
         moveLog.RemoveAt(moveLog.Count - 1);
         foreach (int s in t.flipped) FlipSwitch(s);
         t.ResetToStart();
+        checkPending = true;
         SetMessage("Đã hoàn tác", false, 1.2f);
     }
 
     // Không tàu nào đang chạy, còn tàu, mà tàu nào chạm vào cũng bị chắn: báo hết nước đi.
     void CheckStuck()
     {
-        if (trains.Any(t => t.state == Train.State.Moving || t.state == Train.State.Bouncing)) return;
+        if (!checkPending || trains.Any(t => t.state == Train.State.Moving || t.state == Train.State.Bouncing)) return;
+        checkPending = false;
         bool stuck = trains.Where(t => t.state == Train.State.Idle).All(IsBlocked);
         if (stuck) SetMessage(StuckMessage, true, 0f);
         else if (Message == StuckMessage) Message = "";
@@ -358,8 +393,14 @@ public class Board : MonoBehaviour
         root.SetParent(transform, false);
 
         // Chấm xám ở giữa mỗi ô.
+        var valley = MakeBlock("Valley", Vector2.zero, Vector2.one, Color.white, -3, root);
+        valley.GetComponent<SpriteRenderer>().sprite = Art("Valley");
+        scenery = valley.transform;
+        var panel = MakeBlock("Panel", Vector2.zero, Vector2.one * Level.size * 1.10f, Color.white, -1, root);
+        panel.GetComponent<SpriteRenderer>().sprite = Art("Panel");
         for (int c = 0; c < Level.size * Level.size; c++)
-            MakeBlock("Dot " + c, CellToWorld(c), new Vector2(0.08f, 0.08f), DotColor, 0, root);
+            MakeBlock("Tile " + c, CellToWorld(c), Vector2.one, Color.white, 0, root)
+                .GetComponent<SpriteRenderer>().sprite = Art("Tile");
 
         // Ghi: khối vàng có mũi tên chỉ hướng rẽ.
         int n = Level.switches.Length;
@@ -373,7 +414,8 @@ public class Board : MonoBehaviour
             Vector2 pos = CellToWorld(data.cell);
             switchDirs[s] = data.dir;
             switchFlipTime[s] = -10f;
-            switchBlocks[s] = MakeBlock("Switch " + data.cell, pos, new Vector2(0.86f, 0.86f), SwitchColor, 1, root).transform;
+            switchBlocks[s] = MakeBlock("Switch " + data.cell, pos, new Vector2(0.86f, 0.86f), Color.white, 1, root).transform;
+            switchBlocks[s].GetComponent<SpriteRenderer>().sprite = Art("Marker");
             switchArrows[s] = MakeArrow(root, pos, DirToVector(data.dir), 0.5f, SwitchArrowColor, 2);
         }
 
@@ -385,7 +427,7 @@ public class Board : MonoBehaviour
             var go = new GameObject("Train " + t);
             go.transform.SetParent(root, false);
             Train train = go.AddComponent<Train>();
-            train.Init(t, cells, TrainColors[t % TrainColors.Length], this);
+            train.Init(t, cells, this);
             trains.Add(train);
         }
     }
@@ -449,16 +491,22 @@ public class Board : MonoBehaviour
 
     // Camera tự zoom cho vừa cả bảng, chừa chỗ trên dưới cho chữ và nút,
     // và vẫn vừa khi màn hình dọc (điện thoại).
+    Transform scenery;
     void FitCamera()
     {
         Camera cam = Camera.main;
         if (cam == null) return;
         cam.orthographic = true;
-        cam.transform.position = new Vector3(0f, -0.3f, -10f);
+
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = BackgroundColor;
-        float byHeight = Level.size / 2f + 1.8f;
-        float byWidth = (Level.size / 2f + 0.4f) / cam.aspect;
-        cam.orthographicSize = Mathf.Max(byHeight, byWidth);
+        // Same logical coordinates as GameUI. One cell occupies 510 / size points.
+        float unitsPerPixel = Level.size / (510f * GameUI.Scale);
+        cam.orthographicSize = Screen.height * .5f * unitsPerPixel;
+        float y = -29f * Level.size / 510f;
+        cam.transform.position = new Vector3(0, y, -10);
+        scenery.position = new Vector3(0,y,0);
+        float ratio = Art("Valley").bounds.size.y;
+        scenery.localScale = Vector3.one * (Mathf.Max(Screen.width, Screen.height / ratio) * unitsPerPixel);
     }
 }

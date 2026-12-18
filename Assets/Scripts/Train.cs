@@ -28,37 +28,50 @@ public class Train : MonoBehaviour
     float flashTimer;  // > 0 thì tàu đang nháy đỏ vì chắn tàu khác
 
     Board board;
+    // Viền nằm dưới cả thân và khớp nối để đường màu liền qua các góc.
+    const float Width = .52f;
+    const float Border = .08f;
+    static readonly Color32 Ink = new Color32(21,44,66,255);
+    static readonly string[] Paint = { "1467DF", "DA3736", "068554", "863AC8", "E66113", "008CA8", "D02B7E", "91502B", "4344AB", "699314" };
     Transform[] cars, links;
-    SpriteRenderer[] carRenderers;
-    Transform arrow;
-    Color bodyColor, headColor;
+    SpriteRenderer[] carRenderers, linkRenderers;
+    Color paint;
 
-    public void Init(int trainIndex, int[] cells, Color body, Board owner)
+    public void Init(int trainIndex, int[] cells, Board owner)
     {
         index = trainIndex;
         startCells = cells;
         board = owner;
-        bodyColor = body;
-        headColor = body * 0.65f;
-        headColor.a = 1f;
-
+        int style = index % Paint.Length;
+        ColorUtility.TryParseHtmlString("#" + Paint[style], out paint);
         cars = new Transform[Length];
         carRenderers = new SpriteRenderer[Length];
         links = new Transform[Length - 1];
+        linkRenderers = new SpriteRenderer[Length - 1];
         for (int i = 0; i < Length; i++)
         {
-            bool isHead = i == Length - 1;
-            cars[i] = Board.MakeBlock("Car " + i, Vector2.zero, new Vector2(0.72f, 0.72f), isHead ? headColor : bodyColor, 3, transform).transform;
-            carRenderers[i] = cars[i].GetComponent<SpriteRenderer>();
+            bool head = i == Length - 1;
+            var car = Board.MakeBlock("Car " + i, Vector2.zero, Vector2.one, Color.white, head ? 6 : 5, transform);
+            cars[i] = car.transform;
+            carRenderers[i] = car.GetComponent<SpriteRenderer>();
+            carRenderers[i].sprite = board.Art((head ? "Cab" : "Coach") + style);
+            if (head)
+            {
+                cars[i].localScale = Vector3.one * .92f;
+                continue;
+            }
+            var end = Board.MakeBlock("Rim", Vector2.zero, Vector2.one * (Width + Border), Ink, 3, cars[i]);
+            end.GetComponent<SpriteRenderer>().sprite = board.Art("RoundEnd");
+            cars[i].localScale = Vector3.one * Width;
+            end.transform.localScale = Vector3.one * ((Width + Border) / Width);
+            var link = Board.MakeBlock("Link " + i, Vector2.zero, Vector2.one, paint, 4, transform);
+            links[i] = link.transform;
+            linkRenderers[i] = link.GetComponent<SpriteRenderer>();
+            Board.MakeBlock("Rim", Vector2.zero, new Vector2(1,(Width + Border) / Width), Ink, 3, links[i]);
         }
-        for (int i = 0; i < Length - 1; i++)
-            links[i] = Board.MakeBlock("Link " + i, Vector2.zero, Vector2.one, bodyColor, 2, transform).transform;
-        arrow = Board.MakeArrow(transform, Vector2.zero, Vector2.right, 0.36f, Color.white, 4);
-
         ResetToStart();
     }
 
-    // Đưa tàu về chỗ cũ, đứng yên. Dùng lúc tạo tàu và lúc hoàn tác.
     public void ResetToStart()
     {
         // Lúc đứng yên, đường đi chỉ gồm các ô của chính tàu (đuôi trước, đầu sau).
@@ -120,6 +133,8 @@ public class Train : MonoBehaviour
 
     void Update()
     {
+        if (board.State != Board.GameState.Playing) return;
+        if (state == State.Idle && flashTimer <= 0) return;
         float dt = Time.deltaTime;
 
         if (state == State.Moving)
@@ -177,7 +192,10 @@ public class Train : MonoBehaviour
         for (int i = 0; i < Length; i++)
         {
             cars[i].position = PointAt(offset + i);
-            Color c = i == Length - 1 ? headColor : bodyColor;
+            int j = Mathf.Clamp(Mathf.CeilToInt(offset + i - .0001f), 1, path.Count - 1);
+            Vector2 dir = path[j] - path[j-1];
+            cars[i].rotation = Quaternion.Euler(0,0,Mathf.Atan2(dir.y,dir.x)*Mathf.Rad2Deg);
+            Color c = Color.white;
             carRenderers[i].color = red ? Color.Lerp(c, Color.red, 0.6f) : c;
         }
 
@@ -186,16 +204,12 @@ public class Train : MonoBehaviour
         {
             Vector2 a = cars[i].position, b = cars[i + 1].position;
             Vector2 d = b - a;
+            linkRenderers[i].color = red ? Color.Lerp(paint, Color.red, .6f) : paint;
             links[i].position = (a + b) / 2f;
             links[i].rotation = Quaternion.Euler(0, 0, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
-            links[i].localScale = new Vector3(d.magnitude * 0.5f, 0.3f, 1f);
+            links[i].localScale = new Vector3(d.magnitude, Width, 1f);
         }
 
         // Mũi tên ở đầu tàu chỉ theo đoạn đường mà đầu tàu đang đi.
-        float head = offset + Length - 1;
-        int j = Mathf.Clamp(Mathf.CeilToInt(head - 0.0001f), 1, path.Count - 1);
-        Vector2 dir = path[j] - path[j - 1];
-        arrow.position = cars[Length - 1].position;
-        arrow.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
     }
 }

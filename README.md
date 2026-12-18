@@ -1,84 +1,35 @@
-# Mã_Builder_HọTên: Ghi Tàu
+# Ga Nắng
 
-<!-- TODO Chuong: đổi tiêu đề thành tên bài đúng mẫu Mã_Builder_HọTên -->
+**Võ Quang Chương** · LA-316487_Builder_VoQuangChuong
 
-Puzzle chạm tàu dựa trên luật của **Maze Out! - Tap Puzzle** (Grand Games), làm bằng Unity 6.3 (2D, URP), xuất bản WebGL.
+Game giải đố một chạm bằng Unity 6.3 LTS (6000.3.6f1). Mở `Assets/Scenes/SampleScene.unity` rồi bấm Play. Chọn số màn bên dưới để thử trực tiếp.
 
-- Chơi thử: <!-- TODO Chuong: link itch.io -->
-- Video 1 phút: <!-- TODO Chuong: link video (không bắt buộc) -->
+## Vì sao chọn Maze Out! – Tap Puzzle?
 
-## Cách chơi
+Em chọn Maze Out! vì em cảm thấy game thú vị, có yếu tố giải đố và không bị chán. Luật chỉ cần một lần chạm nên ai cũng hiểu ngay, nhưng vẫn phải nghĩ xem tàu nào đi trước. Luật gọn cũng giúp em kịp làm trong 72 giờ và có chỗ để thêm ý tưởng của mình là ô chuyển hướng tàu.
 
-- Chạm vào một tàu. Nếu đường thẳng trước đầu tàu trống tới mép bảng, tàu chạy ra ngoài, thân đi theo đầu như rắn.
-- Đường bị chắn thì tàu nhích tới chỗ chắn rồi dội lại, tàu chắn nháy đỏ.
-- Thắng khi bảng trống. Thua khi hết giờ. Đồng hồ chỉ chạy từ lần chạm đầu tiên.
-- **Ghi (màn 4 và 5):** khối vàng có mũi tên. Đầu tàu vào ghi thì rẽ theo mũi tên. Khi đuôi tàu rời ghi, mũi tên lật ngược 180 độ.
-- Tàu đang chạy giữ chỗ cả đường của nó, ô nào đuôi đi qua thì nhả ra. Tàu khác cần ô đó phải chờ.
-- Có nút Hoàn tác, Chơi lại, Màn tiếp và hàng nút chọn màn 1 đến 5. Khi không tàu nào thoát được, game báo "Hết nước đi".
+## Đã làm được gì và còn thiếu gì?
 
-## Chọn game nào và vì sao
+Em làm được cơ chế chuyển hướng tàu: tàu đi vào ô vàng thì rẽ theo mũi tên, đuôi tàu rời đi thì mũi tên quay ngược lại. Em chưa mở rộng được lưới của trò chơi, lớn nhất mới là 7x7. Lưới lớn hơn thì ô nhỏ lại và khó chạm trên điện thoại, nên cần thiết kế thêm. Em cũng chưa thử trên điện thoại thật.
 
-Maze Out! - Tap Puzzle. <!-- NHÁP do AI viết, Chuong đọc lại và sửa theo ý mình -->
+Chạm đầu hoặc thân tàu để chạy theo mũi tên. Đồng hồ bắt đầu từ lần chạm tàu đầu tiên. Đưa hết tàu ra khỏi bảng trước khi hết giờ để thắng. Tàu đang chạy giữ chỗ trên đường đi và nhả từng ô sau đuôi. Hoàn tác trả tàu và ghi (ô chuyển hướng) về trạng thái trước nước đi, đồng hồ vẫn chạy.
 
-Luật gốc rất gọn (chạm, tàu chạy hoặc dội lại) nên làm đủ trong 72 giờ, và mỗi màn chỉ là một file dữ liệu nhỏ nên dễ thêm màn, dễ viết công cụ kiểm tra. Nhưng ở luật gốc, cho một tàu thoát không bao giờ làm bảng khó hơn, nên người chơi gần như không thể thua vì chọn sai thứ tự. Mình muốn thêm một luật nhỏ để thứ tự chạm có ý nghĩa mà vẫn giữ cảm giác "một chạm" của game gốc.
+Có 5 màn, chơi lại, chọn màn, báo hết nước đi, âm thanh và kỷ lục cục bộ. Bản này không trừ thời gian khi chạm sai. Cần đối chiếu quy tắc phạt và thời điểm bắt đầu tính giờ với game tham khảo.
 
-Luật thêm là **ghi tàu tự lật**. Ý tưởng đổi hướng đã có ở game khác (Arrow Tap có ô đổi hướng, Train Car Jam có ghi, Circleline có ghi tự đổi), cái mới ở đây là ghép ghi tự lật vào luật "chạm cho tàu thoát" của Maze Out: ở luật gốc thứ tự chạm gần như không quan trọng, còn khi ghi lật thì thứ tự quyết định thắng thua.
+## Độ khó tăng như thế nào?
 
-## Làm được gì, chưa làm được gì
+Màn 5 khó hơn màn 1 ở chỗ có chuyển hướng tàu. Màn 1 có 3 tàu và tàu nào cũng thoát được ngay. Màn 5 có 8 tàu và 2 ô chuyển hướng. Mỗi tàu đi qua lại làm đổi đường của tàu sau, nên phải tính thứ tự, đi sai có thể bị kẹt.
 
-Làm được:
-- Đủ luật gốc (chạy, dội lại, thắng, thua, chơi lại, chuyển màn) và luật ghi (rẽ, lật, giữ chỗ, hoàn tác, báo hết nước đi).
-- 5 màn đọc từ file JSON trong `Assets/Resources/Levels`. Thêm `level_06.json` là có màn 6, không sửa code.
-- Công cụ kiểm tra màn: menu **Tools > Kiểm tra màn** trong Unity, ghi kết quả vào `LevelReport.md`.
-- Chạy được trên máy tính và điện thoại (chuột và cảm ứng, camera tự vừa màn hình dọc).
+Mỗi màn bắt đầu với tất cả các ô được lấp bằng tàu hoặc ghi. Màn 2 có 6 tàu chắn nhau. Màn 3 có 10 tàu gấp khúc nhưng chỉ 2 lựa chọn mở đầu. Màn 4 giảm còn 5 tàu để giới thiệu một ghi. Màn 5 có 24 thứ tự thắng.
 
-Chưa làm được:
-- Đồ họa chỉ là khối màu, chưa có âm thanh.
-- Chưa kiểm với game gốc: chạm nhầm có bị phạt thời gian không (bản này chỉ dội lại, không phạt).
-- Giao diện chữ và nút dùng OnGUI của Unity, chức năng đủ nhưng chưa đẹp.
-- Màn 3 và 4 được sinh ngẫu nhiên rồi lọc bằng công cụ kiểm tra màn theo tiêu chí đặt trước, chưa chỉnh tay cho đẹp mắt.
-<!-- NHÁP: Chuong thêm điều bạn thấy còn thiếu khi chơi thử -->
+Trong Unity, chọn **Tools → Kiểm tra màn** để tạo [báo cáo](LevelReport.md). Bộ giải lưu tập tàu còn lại và hướng từng ghi. Nếu chọn đều trong số tàu thoát được ở mỗi lượt, không hoàn tác và bỏ qua thời gian, xác suất thắng màn 5 là 6,25%. Khi tắt lật ghi, con số này là 100%. Đây là kết quả mô phỏng, không phải tỷ lệ người chơi thực tế.
 
-## Màn 5 khó hơn màn 1 ở đâu
+## Nếu có thêm một tuần?
 
-Số bước tối thiểu luôn bằng số tàu, nên không dùng nó để đo độ khó. Công cụ kiểm tra màn đo thứ khác:
+Em sẽ cố gắng polish game và tạo tool để tăng độ khó cho game. Về polish, em muốn làm hiệu ứng khi tàu rẽ và khi ô đổi hướng rõ hơn, rồi thử trên điện thoại thật. Về tool, hiện em đã có công cụ kiểm tra màn giải được không và có bao nhiêu cách thắng. Em muốn làm thêm phần tự sinh màn rồi xếp theo độ khó.
 
-| Màn | Bảng | Tàu | Ghi | Thứ tự thắng | Chạm ngẫu nhiên thắng | Ngõ cụt |
-|---|---|---|---|---|---|---|
-| 1 | 5x5 | 3 | 0 | 6 | 100% | 0 |
-| 2 | 6x6 | 6 | 0 | 60 | 100% | 0 |
-| 3 | 7x7 | 10 | 0 | 6 | 100% | 0 |
-| 4 | 6x6 | 5 | 1 | 1 | 50% | 1 |
-| 5 | 7x7 | 8 | 2 | 22 | 6,25% | 2 |
+## Thêm màn và xuất bản
 
-Tăng độ khó bằng hai cách:
-1. **Màn 1 đến 3 (luật gốc):** thêm tàu, thân gấp khúc và chuỗi chặn dài. Ở luật gốc cho một tàu thoát không bao giờ làm bảng khó hơn, nên chạm ngẫu nhiên vẫn thắng 100%. Cái khó là *tìm* tàu thoát được: màn 3 lúc đầu chỉ có 2 tàu thoát được và phải gỡ 8 lượt mới hết.
-2. **Màn 4 và 5 (ghi lật):** thứ tự bắt đầu có ý nghĩa. Màn 4 có hai tàu cùng đi qua một ghi, đi sai tàu trước là mắc kẹt ngay, để người chơi tự nhận ra ghi lật. Màn 5 có hai ghi: chạm ngẫu nhiên vào tàu thoát được chỉ thắng 6,25%, trong khi nếu ghi không lật thì thắng 100%. Toàn bộ độ khó đến từ luật lật.
+Sao chép `Assets/Resources/Levels/level_01.json` thành `level_06.json` và sửa dữ liệu. Ô được đánh số theo hàng từ góc trên trái, bắt đầu ở 0. Hai ô đầu trong `cells` xác định hướng đầu tàu. Hướng ghi 0, 1, 2, 3 lần lượt là phải, xuống, trái, lên. Chạy công cụ kiểm tra rồi bấm Play. Chọn **Tools → Build WebGL** và nén nội dung `Builds/WebGL` sao cho `index.html` ở gốc ZIP.
 
-## Có thêm 1 tuần thì làm gì trước
-
-<!-- NHÁP do AI viết, Chuong sửa theo ý mình -->
-1. Chơi game gốc để chốt các quyết định còn nghi ngờ (phạt khi chạm nhầm).
-2. Thêm hình, âm thanh và hiệu ứng cho tàu, ghi.
-3. Cho công cụ kiểm tra màn tự sinh màn theo độ khó mục tiêu, rồi làm thêm màn.
-
-## Cấu trúc code
-
-| File | Việc |
-|---|---|
-| `Assets/Scripts/LevelData.cs` | Các class mô tả file JSON của màn |
-| `Assets/Scripts/Board.cs` | Đọc màn, vẽ, nhận chạm, đồng hồ, thắng thua, ghi, hoàn tác |
-| `Assets/Scripts/Train.cs` | Một tàu: tự vẽ, trượt theo đường, dội lại, lật ghi khi đuôi rời ghi |
-| `Assets/Scripts/GameUI.cs` | Chữ và nút (OnGUI) |
-| `Assets/Scripts/LevelChecker.cs` | Luật đường đi (game và công cụ dùng chung) và bộ giải màn |
-| `Assets/Scripts/Editor/LevelCheckerMenu.cs` | Menu Tools > Kiểm tra màn |
-
-Dữ liệu màn: số ô = hàng * size + cột, hàng 0 ở trên cùng. Ô đầu tiên trong `cells` là đầu tàu. `dir` của ghi: 0 phải, 1 xuống, 2 trái, 3 lên.
-
-## Nguồn asset
-
-Không dùng asset ngoài. Tàu, ghi, mũi tên đều vẽ bằng khối vuông tạo trong code. Chữ dùng font mặc định của Unity.
-
-## Dùng AI
-
-Xem `AI_LOG.md`.
+Cảnh nền tạo bằng OpenAI ImageGen. Đầu tàu có mũi tên trắng. Thân và khớp nối cùng màu để người chơi dễ lần theo từng đoàn tàu. [Bản vẽ SVG](ArtSource/Trains) gồm 10 phối màu. Các [biểu tượng và biển hiệu nhà ga](ArtSource/Station) cũng được vẽ bằng SVG. Tài nguyên trong game dùng định dạng PNG. Âm thanh được tổng hợp từ sóng sin. Font [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) dùng trọng lượng 800 theo [SIL OFL](Nunito-OFL.txt). Xem [nhật ký AI](AI_LOG.md).
